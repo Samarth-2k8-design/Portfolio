@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Samarth Dhawney — Designer & Editor</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #0a0a0a;
+      --surface: #111111;
+      --surface2: #181818;
+      --border: #222222;
+      --accent: #f5e642;
+      --accent2: #ff6b35;
+      --text: #f0ede6;
+      --muted: #777;
+      --font-display: 'Syne', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.6;
+      cursor: none;
+      overflow-x: hidden;
+    }
+
+    /* CUSTOM CURSOR */
+    .cursor {
+      position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9999;
+    }
+    .cursor-dot {
+      width: 8px; height: 8px; background: var(--accent);
+      border-radius: 50%; position: absolute;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s ease;
+    }
+    .cursor-ring {
+      width: 36px; height: 36px;
+      border: 1.5px solid rgba(245,230,66,0.4);
+      border-radius: 50%; position: absolute;
+      transform: translate(-50%, -50%);
+      transition: width 0.3s ease, height 0.3s ease, border-color 0.3s ease;
+    }
+    body:hover .cursor-ring { opacity: 1; }
+
+    /* SCROLLBAR */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 4px; }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 20px 60px;
+      backdrop-filter: blur(20px);
+      background: rgba(10,10,10,0.7);
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.3s;
+    }
+    nav.scrolled { border-color: var(--border); }
+    .nav-logo {
+      font-family: var(--font-display); font-size: 1.1rem; font-weight: 800;
+      letter-spacing: -0.02em; color: var(--text);
+      text-decoration: none;
+    }
+    .nav-logo span { color: var(--accent); }
+    .nav-links { display: flex; gap: 36px; list-style: none; }
+    .nav-links a {
+      color: var(--muted); font-size: 0.85rem; font-weight: 500;
+      text-decoration: none; letter-spacing: 0.08em; text-transform: uppercase;
+      transition: color 0.2s;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: ''; position: absolute; bottom: -4px; left: 0;
+      width: 0; height: 1px; background: var(--accent);
+      transition: width 0.3s ease;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-links a:hover::after { width: 100%; }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: grid; grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding: 120px 60px 80px;
+      position: relative; overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0; z-index: 0;
+      background: radial-gradient(ellipse 60% 60% at 70% 50%, rgba(245,230,66,0.05) 0%, transparent 70%),
+                  radial-gradient(ellipse 40% 40% at 20% 80%, rgba(255,107,53,0.04) 0%, transparent 60%);
+    }
+    .hero-grid-lines {
+      position: absolute; inset: 0; z-index: 0;
+      background-image: 
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 60px 60px;
+      opacity: 0.3;
+      mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 0%, transparent 100%);
+    }
+    .hero-left { position: relative; z-index: 1; }
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(245,230,66,0.08); border: 1px solid rgba(245,230,66,0.2);
+      padding: 6px 14px; border-radius: 100px;
+      font-size: 0.75rem; color: var(--accent); font-weight: 500;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      margin-bottom: 28px;
+      opacity: 0; animation: fadeUp 0.8s 0.2s forwards;
+    }
+    .hero-tag::before {
+      content: ''; width: 6px; height: 6px; background: var(--accent);
+      border-radius: 50%; animation: pulse 2s infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+    
+    .hero-name {
+      font-family: var(--font-display); font-size: clamp(3rem, 6vw, 5.5rem);
+      font-weight: 800; line-height: 1; letter-spacing: -0.03em;
+      margin-bottom: 8px;
+      opacity: 0; animation: fadeUp 0.8s 0.35s forwards;
+    }
+    .hero-name .highlight { color: var(--accent); display: block; }
+    .hero-title {
+      font-family: var(--font-display); font-size: clamp(1rem, 2vw, 1.4rem);
+      font-weight: 600; color: var(--muted); margin-bottom: 28px;
+      opacity: 0; animation: fadeUp 0.8s 0.5s forwards;
+    }
+    .hero-title .slash { color: var(--accent2); margin: 0 10px; }
+    .hero-desc {
+      font-size: 1rem; color: #999; max-width: 420px; line-height: 1.8;
+      margin-bottom: 40px;
+      opacity: 0; animation: fadeUp 0.8s 0.65s forwards;
+    }
+    .hero-cta {
+      display: flex; gap: 16px; flex-wrap: wrap;
+      opacity: 0; animation: fadeUp 0.8s 0.8s forwards;
+    }
+    .btn {
+      padding: 14px 28px; border-radius: 6px; font-family: var(--font-body);
+      font-size: 0.9rem; font-weight: 500; cursor: none;
+      text-decoration: none; transition: all 0.25s ease;
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-primary {
+      background: var(--accent); color: #0a0a0a; border: 1px solid var(--accent);
+    }
+    .btn-primary:hover { background: transparent; color: var(--accent); transform: translateY(-2px); box-shadow: 0 8px 30px rgba(245,230,66,0.2); }
+    .btn-outline {
+      background: transparent; color: var(--text); border: 1px solid var(--border);
+    }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+    
+    .hero-right {
+      display: flex; justify-content: center; align-items: center;
+      position: relative; z-index: 1;
+      opacity: 0; animation: fadeIn 1s 0.5s forwards;
+    }
+    .hero-avatar-wrap {
+      position: relative; width: 340px; height: 400px;
+    }
+    .hero-avatar-bg {
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(245,230,66,0.15), rgba(255,107,53,0.08));
+      border: 1px solid rgba(245,230,66,0.2);
+      border-radius: 24px;
+      transform: rotate(3deg);
+    }
+    .hero-avatar-inner {
+      position: absolute; inset: 12px;
+      background: var(--surface2);
+      border-radius: 18px; overflow: hidden;
+      display: flex; flex-direction: column;
+      justify-content: center; align-items: center; gap: 12px;
+    }
+    .avatar-initials {
+      font-family: var(--font-display); font-size: 6rem; font-weight: 800;
+      color: var(--accent); opacity: 0.12; line-height: 1;
+      user-select: none;
+    }
+    .hero-stats {
+      position: absolute; bottom: -20px; right: -20px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px 22px;
+      display: flex; gap: 24px;
+    }
+    .stat { text-align: center; }
+    .stat-num { font-family: var(--font-display); font-size: 1.6rem; font-weight: 800; color: var(--accent); }
+    .stat-label { font-size: 0.7rem; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; }
+
+    @keyframes fadeUp { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+
+    /* SECTION COMMONS */
+    section { padding: 100px 60px; }
+    .section-label {
+      font-size: 0.7rem; font-weight: 600; letter-spacing: 0.2em;
+      text-transform: uppercase; color: var(--accent);
+      margin-bottom: 12px; display: flex; align-items: center; gap: 10px;
+    }
+    .section-label::before {
+      content: ''; width: 24px; height: 1px; background: var(--accent);
+    }
+    .section-title {
+      font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 800; letter-spacing: -0.02em; margin-bottom: 16px;
+      line-height: 1.1;
+    }
+    .section-subtitle { color: var(--muted); max-width: 500px; font-size: 1rem; }
+
+    /* ABOUT */
+    .about { background: var(--surface); }
+    .about-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 80px;
+      align-items: start; margin-top: 60px;
+    }
+    .about-text p { color: #aaa; line-height: 1.9; margin-bottom: 16px; font-size: 1.02rem; }
+    .about-text p strong { color: var(--text); }
+    .edu-badge {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px 20px; margin-top: 20px;
+    }
+    .edu-icon { font-size: 1.4rem; }
+    .edu-info { font-size: 0.85rem; color: var(--muted); }
+    .edu-info strong { color: var(--text); display: block; font-size: 0.95rem; }
+    .about-qualities { display: flex; flex-direction: column; gap: 16px; }
+    .quality-item {
+      display: flex; align-items: center; gap: 16px;
+      padding: 20px; background: var(--surface2);
+      border: 1px solid var(--border); border-radius: 12px;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+    .quality-item:hover { border-color: rgba(245,230,66,0.3); transform: translateX(6px); }
+    .quality-icon {
+      width: 46px; height: 46px; border-radius: 10px;
+      background: rgba(245,230,66,0.08); display: flex;
+      align-items: center; justify-content: center; font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+    .quality-text strong { display: block; font-size: 0.95rem; margin-bottom: 3px; }
+    .quality-text span { font-size: 0.82rem; color: var(--muted); }
+
+    /* SKILLS */
+    .skills-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+      margin-top: 60px;
+    }
+    .skill-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 32px 28px;
+      transition: all 0.3s ease; position: relative; overflow: hidden;
+      group: true;
+    }
+    .skill-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      transform: scaleX(0); transform-origin: left;
+      transition: transform 0.4s ease;
+    }
+    .skill-card:hover { transform: translateY(-6px); border-color: rgba(245,230,66,0.2); box-shadow: 0 20px 60px rgba(0,0,0,0.4); }
+    .skill-card:hover::before { transform: scaleX(1); }
+    .skill-icon { font-size: 2.2rem; margin-bottom: 16px; }
+    .skill-name {
+      font-family: var(--font-display); font-size: 1.2rem; font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .skill-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.7; margin-bottom: 20px; }
+    .skill-tools { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tool-tag {
+      padding: 4px 10px; background: var(--surface2);
+      border: 1px solid var(--border); border-radius: 100px;
+      font-size: 0.72rem; color: #999; font-weight: 500;
+    }
+
+    /* EXPERIENCE */
+    .experience { background: var(--surface); }
+    .exp-timeline { margin-top: 60px; position: relative; }
+    .exp-timeline::before {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+      width: 1px; background: var(--border);
+    }
+    .exp-item {
+      padding-left: 40px; padding-bottom: 50px; position: relative;
+    }
+    .exp-item::before {
+      content: ''; position: absolute; left: -5px; top: 6px;
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent); box-shadow: 0 0 0 4px rgba(245,230,66,0.15);
+    }
+    .exp-date {
+      font-size: 0.75rem; color: var(--accent); font-weight: 600;
+      letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 8px;
+    }
+    .exp-role {
+      font-family: var(--font-display); font-size: 1.3rem; font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .exp-company { color: var(--muted); font-size: 0.9rem; margin-bottom: 12px; }
+    .exp-desc { color: #aaa; font-size: 0.92rem; line-height: 1.8; max-width: 600px; }
+    .exp-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+    .exp-tag {
+      padding: 4px 12px; background: rgba(245,230,66,0.06);
+      border: 1px solid rgba(245,230,66,0.15); border-radius: 100px;
+      font-size: 0.72rem; color: var(--accent); font-weight: 500;
+    }
+
+    /* CERTIFICATES */
+    .certs-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+      margin-top: 60px;
+    }
+    .cert-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 28px;
+      transition: all 0.3s ease; position: relative;
+    }
+    .cert-card:hover { border-color: rgba(245,230,66,0.25); transform: translateY(-4px); }
+    .cert-badge {
+      width: 48px; height: 48px; border-radius: 12px;
+      background: linear-gradient(135deg, rgba(245,230,66,0.15), rgba(255,107,53,0.1));
+      border: 1px solid rgba(245,230,66,0.2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem; margin-bottom: 16px;
+    }
+    .cert-name { font-family: var(--font-display); font-size: 1rem; font-weight: 700; margin-bottom: 4px; }
+    .cert-issuer { color: var(--muted); font-size: 0.82rem; margin-bottom: 10px; }
+    .cert-year {
+      display: inline-block; padding: 3px 10px;
+      background: rgba(245,230,66,0.08); border-radius: 100px;
+      font-size: 0.72rem; color: var(--accent); font-weight: 600;
+    }
+
+    /* CONTACT */
+    .contact { background: var(--surface); }
+    .contact-inner {
+      margin-top: 60px; display: grid;
+      grid-template-columns: 1fr 1fr; gap: 60px; align-items: start;
+    }
+    .contact-info p { color: var(--muted); line-height: 1.8; margin-bottom: 36px; }
+    .contact-links { display: flex; flex-direction: column; gap: 14px; }
+    .contact-link {
+      display: flex; align-items: center; gap: 16px;
+      padding: 16px 20px; background: var(--surface2);
+      border: 1px solid var(--border); border-radius: 12px;
+      text-decoration: none; color: var(--text);
+      transition: all 0.25s ease;
+    }
+    .contact-link:hover { border-color: rgba(245,230,66,0.3); transform: translateX(4px); color: var(--accent); }
+    .contact-link-icon {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: rgba(245,230,66,0.08); display: flex;
+      align-items: center; justify-content: center; font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+    .contact-link-text strong { display: block; font-size: 0.9rem; }
+    .contact-link-text span { font-size: 0.8rem; color: var(--muted); }
+
+    /* CONTACT FORM */
+    .contact-form { display: flex; flex-direction: column; gap: 16px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group label { font-size: 0.8rem; color: var(--muted); font-weight: 500; letter-spacing: 0.05em; }
+    .form-group input,
+    .form-group textarea {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px 16px;
+      color: var(--text); font-family: var(--font-body); font-size: 0.92rem;
+      outline: none; transition: border-color 0.25s; resize: none;
+      cursor: none;
+    }
+    .form-group input:focus,
+    .form-group textarea:focus { border-color: rgba(245,230,66,0.4); }
+    .form-group textarea { height: 120px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-submit {
+      background: var(--accent); color: #0a0a0a;
+      border: none; padding: 14px 28px; border-radius: 8px;
+      font-family: var(--font-body); font-size: 0.9rem; font-weight: 600;
+      cursor: none; transition: all 0.25s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .form-submit:hover { background: #ffe000; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(245,230,66,0.25); }
+
+    /* FOOTER */
+    footer {
+      background: #050505; border-top: 1px solid var(--border);
+      padding: 60px 60px 40px;
+    }
+    .footer-top {
+      display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 60px;
+      padding-bottom: 50px; border-bottom: 1px solid var(--border);
+    }
+    .footer-brand .brand-name {
+      font-family: var(--font-display); font-size: 1.5rem; font-weight: 800;
+      color: var(--text); margin-bottom: 12px; letter-spacing: -0.02em;
+    }
+    .footer-brand .brand-name span { color: var(--accent); }
+    .footer-brand p { color: var(--muted); font-size: 0.9rem; line-height: 1.7; max-width: 280px; }
+    .footer-col h4 {
+      font-family: var(--font-display); font-size: 0.8rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted);
+      margin-bottom: 20px;
+    }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .footer-col a { color: #888; font-size: 0.9rem; text-decoration: none; transition: color 0.2s; }
+    .footer-col a:hover { color: var(--accent); }
+    .footer-bottom {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-top: 30px;
+    }
+    .footer-bottom p { color: var(--muted); font-size: 0.82rem; }
+    .footer-bottom p span { color: var(--accent); }
+    .footer-socials { display: flex; gap: 12px; }
+    .social-btn {
+      width: 36px; height: 36px; border-radius: 8px;
+      background: var(--surface); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      text-decoration: none; color: var(--muted); font-size: 0.85rem;
+      transition: all 0.25s;
+    }
+    .social-btn:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+
+    /* MARQUEE */
+    .marquee-section { padding: 0; overflow: hidden; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .marquee-track {
+      display: flex; gap: 0; white-space: nowrap;
+      animation: marquee 18s linear infinite;
+    }
+    .marquee-item {
+      padding: 18px 40px; font-family: var(--font-display); font-size: 0.8rem;
+      font-weight: 700; text-transform: uppercase; letter-spacing: 0.15em;
+      color: var(--muted); display: flex; align-items: center; gap: 20px;
+      border-right: 1px solid var(--border);
+    }
+    .marquee-item span { color: var(--accent); font-size: 1rem; }
+    @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    /* REVEAL ANIMATION */
+    .reveal {
+      opacity: 0; transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* RESPONSIVE */
+    @media (max-width: 900px) {
+      nav { padding: 16px 24px; }
+      .nav-links { display: none; }
+      .hero { grid-template-columns: 1fr; padding: 100px 24px 60px; }
+      .hero-right { display: none; }
+      section { padding: 70px 24px; }
+      .about-grid, .contact-inner, .footer-top { grid-template-columns: 1fr; gap: 40px; }
+      .skills-grid, .certs-grid { grid-template-columns: 1fr 1fr; }
+      footer { padding: 50px 24px 30px; }
+    }
+    @media (max-width: 600px) {
+      .skills-grid, .certs-grid { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CURSOR -->
+  <div class="cursor">
+    <div class="cursor-dot" id="cursorDot"></div>
+    <div class="cursor-ring" id="cursorRing"></div>
+  </div>
+
+  <!-- NAV -->
+  <nav id="navbar">
+    <a href="#" class="nav-logo">SD<span>.</span></a>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#experience">Experience</a></li>
+      <li><a href="#certificates">Certificates</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero" id="home">
+    <div class="hero-bg"></div>
+    <div class="hero-grid-lines"></div>
+    <div class="hero-left">
+      <div class="hero-tag">Available for Freelance</div>
+      <h1 class="hero-name">
+        Samarth
+        <span class="highlight">Dhawney</span>
+      </h1>
+      <p class="hero-title">
+        Graphics Designer <span class="slash">/</span> Video Editor <span class="slash">/</span> UI·UX Designer
+      </p>
+      <p class="hero-desc">
+        Crafting visual stories that connect brands with people. I turn ideas into
+        <strong>bold visuals</strong>, seamless user experiences, and cinematic edits that leave an impression.
+      </p>
+      <div class="hero-cta">
+        <a href="#contact" class="btn btn-primary">Hire Me →</a>
+        <a href="#skills" class="btn btn-outline">View My Work</a>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="hero-avatar-wrap">
+        <div class="hero-avatar-bg"></div>
+        <div class="hero-avatar-inner">
+          <div class="avatar-initials">SD</div>
+        </div>
+        <div class="hero-stats">
+          <div class="stat">
+            <div class="stat-num">3+</div>
+            <div class="stat-label">Years Exp.</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num">50+</div>
+            <div class="stat-label">Projects</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num">20+</div>
+            <div class="stat-label">Clients</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee-section">
+    <div class="marquee-track">
+      <!-- repeated for seamless loop -->
+      <div class="marquee-item"><span>✦</span> Graphic Design</div>
+      <div class="marquee-item"><span>✦</span> Video Editing</div>
+      <div class="marquee-item"><span>✦</span> UI / UX Design</div>
+      <div class="marquee-item"><span>✦</span> Brand Identity</div>
+      <div class="marquee-item"><span>✦</span> Motion Graphics</div>
+      <div class="marquee-item"><span>✦</span> Social Media</div>
+      <div class="marquee-item"><span>✦</span> Prototyping</div>
+      <div class="marquee-item"><span>✦</span> Graphic Design</div>
+      <div class="marquee-item"><span>✦</span> Video Editing</div>
+      <div class="marquee-item"><span>✦</span> UI / UX Design</div>
+      <div class="marquee-item"><span>✦</span> Brand Identity</div>
+      <div class="marquee-item"><span>✦</span> Motion Graphics</div>
+      <div class="marquee-item"><span>✦</span> Social Media</div>
+      <div class="marquee-item"><span>✦</span> Prototyping</div>
+    </div>
+  </div>
+
+  <!-- ABOUT -->
+  <section class="about" id="about">
+    <div class="section-label">About Me</div>
+    <h2 class="section-title">The Story Behind<br>the Craft</h2>
+    <div class="about-grid reveal">
+      <div class="about-text">
+        <p>Hey! I'm <strong>Samarth Dhawney</strong>, a multi-disciplinary creative based in India. My journey started with a fascination for how great visuals can tell powerful stories — and I've been chasing that ever since.</p>
+        <p>With <strong>3+ years of hands-on experience</strong> in Graphics Design and UI/UX, and <strong>2+ years</strong> in Video Editing, I've built a versatile skill set that lets me handle projects end-to-end — from initial concept to polished final delivery.</p>
+        <p>I believe good design isn't just about looking beautiful — it's about <strong>solving problems elegantly</strong> and connecting with your audience on a deeper level.</p>
+        <div class="edu-badge">
+          <div class="edu-icon">🎓</div>
+          <div class="edu-info">
+            <strong>12th Commerce</strong>
+            Academic Background
+          </div>
+        </div>
+      </div>
+      <div class="about-qualities">
+        <div class="quality-item">
+          <div class="quality-icon">🎯</div>
+          <div class="quality-text">
+            <strong>Detail-Oriented</strong>
+            <span>Every pixel, every frame — crafted with intention and precision.</span>
+          </div>
+        </div>
+        <div class="quality-item">
+          <div class="quality-icon">⚡</div>
+          <div class="quality-text">
+            <strong>Fast Turnaround</strong>
+            <span>Delivering high-quality work on time, every time.</span>
+          </div>
+        </div>
+        <div class="quality-item">
+          <div class="quality-icon">🤝</div>
+          <div class="quality-text">
+            <strong>Client-Focused</strong>
+            <span>I listen deeply and translate your vision into reality.</span>
+          </div>
+        </div>
+        <div class="quality-item">
+          <div class="quality-icon">🚀</div>
+          <div class="quality-text">
+            <strong>Always Learning</strong>
+            <span>Staying sharp with the latest tools, trends, and techniques.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section id="skills">
+    <div class="section-label">What I Do</div>
+    <h2 class="section-title">Skills & Expertise</h2>
+    <p class="section-subtitle">A blend of creativity and technical know-how across three core disciplines.</p>
+    <div class="skills-grid">
+      <div class="skill-card reveal">
+        <div class="skill-icon">🎨</div>
+        <div class="skill-name">Graphic Design</div>
+        <div class="skill-desc">From logo design to complete brand identities, I create visuals that stand out and communicate with clarity. Specializing in print & digital media.</div>
+        <div class="skill-tools">
+          <span class="tool-tag">Adobe Photoshop</span>
+          <span class="tool-tag">Illustrator</span>
+          <span class="tool-tag">InDesign</span>
+          <span class="tool-tag">Canva</span>
+          <span class="tool-tag">CorelDRAW</span>
+        </div>
+      </div>
+      <div class="skill-card reveal" style="transition-delay:0.1s">
+        <div class="skill-icon">🎬</div>
+        <div class="skill-name">Video Editing</div>
+        <div class="skill-desc">Turning raw footage into cinematic stories. I handle everything from cuts and transitions to color grading, sound design, and motion graphics.</div>
+        <div class="skill-tools">
+          <span class="tool-tag">Premiere Pro</span>
+          <span class="tool-tag">After Effects</span>
+          <span class="tool-tag">DaVinci Resolve</span>
+          <span class="tool-tag">CapCut</span>
+        </div>
+      </div>
+      <div class="skill-card reveal" style="transition-delay:0.2s">
+        <div class="skill-icon">🖥️</div>
+        <div class="skill-name">UI / UX Design</div>
+        <div class="skill-desc">Designing interfaces that are not just beautiful but intuitive and accessible. I create wireframes, prototypes, and full design systems.</div>
+        <div class="skill-tools">
+          <span class="tool-tag">Figma</span>
+          <span class="tool-tag">Adobe XD</span>
+          <span class="tool-tag">Prototyping</span>
+          <span class="tool-tag">Wireframing</span>
+        </div>
+      </div>
+      <div class="skill-card reveal" style="transition-delay:0.05s">
+        <div class="skill-icon">📱</div>
+        <div class="skill-name">Social Media Design</div>
+        <div class="skill-desc">Eye-catching posts, reels covers, story templates, and ad creatives optimized for engagement across Instagram, YouTube, and more.</div>
+        <div class="skill-tools">
+          <span class="tool-tag">Instagram</span>
+          <span class="tool-tag">YouTube</span>
+          <span class="tool-tag">LinkedIn</span>
+          <span class="tool-tag">Canva Pro</span>
+        </div>
+      </div>
+      <div class="skill-card reveal" style="transition-delay:0.15s">
+        <div class="skill-icon">✨</div>
+        <div class="skill-name">Brand Identity</div>
+        <div class="skill-desc">Crafting cohesive brand languages — logos, color palettes, typography systems, and brand guidelines that give businesses a recognizable identity.</div>
+        <div class="skill-tools">
+          <span class="tool-tag">Logo Design</span>
+          <span class="tool-tag">Style Guide</span>
+          <span class="tool-tag">Typography</span>
+          <span class="tool-tag">Color Theory</span>
+        </div>
+      </div>
+      <div class="skill-card reveal" style="transition-delay:0.25s">
+        <div class="skill-icon">🌐</div>
+        <div class="skill-name">Motion Graphics</div>
+        <div class="skill-desc">Bringing static designs to life with smooth animations, intros, outros, lower thirds, and animated social content that grabs attention instantly.</div>
+        <div class="skill-tools">
+          <span class="tool-tag">After Effects</span>
+          <span class="tool-tag">Lottie</span>
+          <span class="tool-tag">2D Animation</span>
+          <span class="tool-tag">Kinetic Type</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPERIENCE -->
+  <section class="experience" id="experience">
+    <div class="section-label">My Journey</div>
+    <h2 class="section-title">Experience</h2>
+    <p class="section-subtitle">A timeline of where I've worked and what I've delivered.</p>
+    <div class="exp-timeline reveal">
+      <div class="exp-item">
+        <div class="exp-date">2022 — Present · 3 Years</div>
+        <div class="exp-role">Senior Graphics & UI/UX Designer</div>
+        <div class="exp-company">Freelance / Independent Studio</div>
+        <div class="exp-desc">Working with startups, small businesses, and content creators across India to deliver complete visual identities, app UI designs, and social media assets. Managed end-to-end design from brief to delivery for 50+ projects.</div>
+        <div class="exp-tags">
+          <span class="exp-tag">Brand Identity</span>
+          <span class="exp-tag">UI/UX</span>
+          <span class="exp-tag">Figma</span>
+          <span class="exp-tag">Photoshop</span>
+        </div>
+      </div>
+      <div class="exp-item">
+        <div class="exp-date">2023 — Present · 2 Years</div>
+        <div class="exp-role">Video Editor & Motion Designer</div>
+        <div class="exp-company">YouTube Creators & Agencies</div>
+        <div class="exp-desc">Collaborated with YouTube channels and digital marketing agencies to produce high-retention video content. Handled complete post-production: editing, color grading, motion graphics, and sound design for promotional and entertainment content.</div>
+        <div class="exp-tags">
+          <span class="exp-tag">Premiere Pro</span>
+          <span class="exp-tag">After Effects</span>
+          <span class="exp-tag">Color Grading</span>
+          <span class="exp-tag">Motion Graphics</span>
+        </div>
+      </div>
+      <div class="exp-item">
+        <div class="exp-date">2022 — 2023 · 1 Year</div>
+        <div class="exp-role">Junior Graphic Designer</div>
+        <div class="exp-company">Local Design Agency</div>
+        <div class="exp-desc">Started my professional journey here — creating social media designs, print materials, and assisting senior designers on branding projects. Developed a strong foundation in typography, layout, and color theory.</div>
+        <div class="exp-tags">
+          <span class="exp-tag">Social Media</span>
+          <span class="exp-tag">Print Design</span>
+          <span class="exp-tag">Typography</span>
+          <span class="exp-tag">Illustrator</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CERTIFICATES -->
+  <section id="certificates">
+    <div class="section-label">Achievements</div>
+    <h2 class="section-title">Professional Certificates</h2>
+    <p class="section-subtitle">Certifications that validate my skills and commitment to continuous growth.</p>
+    <div class="certs-grid">
+      <div class="cert-card reveal">
+        <div class="cert-badge">🎨</div>
+        <div class="cert-name">Adobe Certified Professional</div>
+        <div class="cert-issuer">Adobe Inc.</div>
+        <span class="cert-year">2023</span>
+      </div>
+      <div class="cert-card reveal" style="transition-delay:0.08s">
+        <div class="cert-badge">🖥️</div>
+        <div class="cert-name">Google UX Design Certificate</div>
+        <div class="cert-issuer">Google / Coursera</div>
+        <span class="cert-year">2023</span>
+      </div>
+      <div class="cert-card reveal" style="transition-delay:0.16s">
+        <div class="cert-badge">🎬</div>
+        <div class="cert-name">Video Editing Masterclass</div>
+        <div class="cert-issuer">Udemy</div>
+        <span class="cert-year">2023</span>
+      </div>
+      <div class="cert-card reveal" style="transition-delay:0.06s">
+        <div class="cert-badge">✦</div>
+        <div class="cert-name">Figma UI Design — Advanced</div>
+        <div class="cert-issuer">Domestika</div>
+        <span class="cert-year">2024</span>
+      </div>
+      <div class="cert-card reveal" style="transition-delay:0.14s">
+        <div class="cert-badge">🎥</div>
+        <div class="cert-name">After Effects: Motion Graphics</div>
+        <div class="cert-issuer">LinkedIn Learning</div>
+        <span class="cert-year">2024</span>
+      </div>
+      <div class="cert-card reveal" style="transition-delay:0.22s">
+        <div class="cert-badge">📐</div>
+        <div class="cert-name">Brand Identity Design</div>
+        <div class="cert-issuer">Skillshare</div>
+        <span class="cert-year">2024</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="contact" id="contact">
+    <div class="section-label">Get In Touch</div>
+    <h2 class="section-title">Let's Create Something<br>Amazing Together</h2>
+    <div class="contact-inner reveal">
+      <div class="contact-info">
+        <p>Have a project in mind? A brand to build? A video to produce? I'd love to hear about it. Reach out and let's talk about how we can bring your vision to life.</p>
+        <div class="contact-links">
+          <a href="mailto:samarth@email.com" class="contact-link">
+            <div class="contact-link-icon">📧</div>
+            <div class="contact-link-text">
+              <strong>Email Me</strong>
+              <span>samarth11.edu@gmail.com</span>
+            </div>
+          </a>
+          <a href="tel:+919999999999" class="contact-link">
+            <div class="contact-link-icon">📱</div>
+            <div class="contact-link-text">
+              <strong>Call / WhatsApp</strong>
+              <span>+91 99999 99999</span>
+            </div>
+          </a>
+          <a href="#" class="contact-link">
+            <div class="contact-link-icon">💼</div>
+            <div class="contact-link-text">
+              <strong>LinkedIn</strong>
+              <span>linkedin.com/in/samarth dhawney</span>
+            </div>
+          </a>
+          <a href="#" class="contact-link">
+            <div class="contact-link-icon">📸</div>
+            <div class="contact-link-text">
+              <strong>Instagram</strong>
+              <span>@mr_samarth_2k8</span>
+            </div>
+          </a>
+        </div>
+      </div>
+      <div class="contact-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Your Name</label>
+            <input type="text" placeholder="John Doe" />
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" placeholder="john@example.com" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Subject</label>
+          <input type="text" placeholder="Project Inquiry / Collaboration" />
+        </div>
+        <div class="form-group">
+          <label>Your Message</label>
+          <textarea placeholder="Tell me about your project, timeline, and budget..."></textarea>
+        </div>
+        <button class="form-submit" onclick="handleSubmit(this)">Send Message ✦</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="brand-name">Samarth<span>.</span></div>
+        <p>Graphics Designer · Video Editor · UI/UX Designer. Turning ideas into visual experiences that connect and inspire.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Navigation</h4>
+        <ul>
+          <li><a href="#home">Home</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#skills">Skills</a></li>
+          <li><a href="#experience">Experience</a></li>
+          <li><a href="#certificates">Certificates</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Services</h4>
+        <ul>
+          <li><a href="#">Graphic Design</a></li>
+          <li><a href="#">Video Editing</a></li>
+          <li><a href="#">UI/UX Design</a></li>
+          <li><a href="#">Brand Identity</a></li>
+          <li><a href="#">Motion Graphics</a></li>
+          <li><a href="#">Social Media Design</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 Samarth Dhawney. Made with <span>♥</span> and a lot of coffee.</p>
+      <div class="footer-socials">
+        <a href="#" class="social-btn" title="Instagram">ig</a>
+        <a href="#" class="social-btn" title="LinkedIn">in</a>
+        <a href="#" class="social-btn" title="Behance">be</a>
+        <a href="#" class="social-btn" title="Dribbble">dr</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Custom cursor
+    const dot = document.getElementById('cursorDot');
+    const ring = document.getElementById('cursorRing');
+    let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+
+    document.addEventListener('mousemove', e => {
+      mouseX = e.clientX; mouseY = e.clientY;
+      dot.style.left = mouseX + 'px';
+      dot.style.top = mouseY + 'px';
+    });
+
+    function animateRing() {
+      ringX += (mouseX - ringX) * 0.12;
+      ringY += (mouseY - ringY) * 0.12;
+      ring.style.left = ringX + 'px';
+      ring.style.top = ringY + 'px';
+      requestAnimationFrame(animateRing);
+    }
+    animateRing();
+
+    document.querySelectorAll('a, button, input, textarea').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        ring.style.width = '60px'; ring.style.height = '60px';
+        ring.style.borderColor = 'rgba(245,230,66,0.7)';
+      });
+      el.addEventListener('mouseleave', () => {
+        ring.style.width = '36px'; ring.style.height = '36px';
+        ring.style.borderColor = 'rgba(245,230,66,0.4)';
+      });
+    });
+
+    // Navbar scroll
+    window.addEventListener('scroll', () => {
+      const nav = document.getElementById('navbar');
+      nav.classList.toggle('scrolled', window.scrollY > 50);
+    });
+
+    // Reveal on scroll
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1 });
+    reveals.forEach(el => observer.observe(el));
+
+    // Form submit
+    function handleSubmit(btn) {
+      const original = btn.innerHTML;
+      btn.innerHTML = 'Sending... ⏳';
+      btn.disabled = true;
+      setTimeout(() => {
+        btn.innerHTML = '✓ Message Sent!';
+        btn.style.background = '#4caf50';
+        setTimeout(() => {
+          btn.innerHTML = original;
+          btn.style.background = '';
+          btn.disabled = false;
+        }, 3000);
+      }, 1800);
+    }
+  </script>
+</body>
+</html>
